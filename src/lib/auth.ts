@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-const ADMIN_COOKIE_NAME = "desiswaad_admin_session";
 
 export type AdminRole = "OWNER" | "MANAGER" | "CHEF" | "WAITER";
 
@@ -88,15 +87,21 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   };
 }
 
-export function setAdminSessionCookie(session: AdminSession) {
-  const token = createSessionToken(session);
-  cookies().set(ADMIN_COOKIE_NAME, token, {
+export const ADMIN_COOKIE_NAME = "desiswaad_admin_session";
+
+export function getAdminCookieOptions() {
+  return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: "lax" as const,
     path: "/",
     maxAge: 60 * 60 * 24 * 7, // 7 days
-  });
+  };
+}
+
+export function setAdminSessionCookie(session: AdminSession) {
+  const token = createSessionToken(session);
+  cookies().set(ADMIN_COOKIE_NAME, token, getAdminCookieOptions());
 }
 
 export function clearAdminSessionCookie() {
